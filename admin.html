@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<script>
+if(localStorage.getItem("isAdmin") !== "true"){
+  location.href="index.html";
+}
+</script>
+
+<div class="container">
+  <h2 style="color:#d4af37">طلبات الحجز</h2>
+  <div id="orders"></div>
+
+  <h2 style="color:#d4af37;margin-top:40px">تعديل عدد السيارات</h2>
+  <div id="carsAdmin"></div>
+
+  <button onclick="logout()">تسجيل خروج</button>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+const ordersDiv = document.getElementById("orders");
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+function renderOrders(){
+  ordersDiv.innerHTML = "";
+  bookings.forEach((o,i)=>{
+    const car = cars.find(c=>c.id===o.carId);
+
+    ordersDiv.innerHTML += `
+      <div class="car-card">
+        <h3>${car.name}</h3>
+        <p>الزبون: ${o.user.name}</p>
+        <p>الهاتف: ${o.user.phone}</p>
+        <p>من ${o.from} إلى ${o.to} | أيام: ${o.days} | السعر: ${o.total} شيكل</p>
+
+        <img src="${o.user.idImage}">
+        <img src="${o.user.licenseImage}">
+
+        <button onclick="approve(${i})">موافقة</button>
+        <button onclick="reject(${i})">رفض</button>
+      </div>
+    `;
+  });
+}
+
+function approve(i){
+  const car = cars.find(c=>c.id===bookings[i].carId);
+  if(car.count < bookings[i].days){
+    alert("لا يوجد سيارات كافية");
+    return;
+  }
+  car.count -= 1;
+  bookings[i].status = "approved";
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+  alert("تمت الموافقة ونقص عدد السيارات");
+  renderOrders();
+}
+
+function reject(i){
+  bookings[i].status = "rejected";
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+  alert("تم الرفض");
+  renderOrders();
+}
+
+renderOrders();
+
+// تعديل عدد السيارات يدويًا
+const carsAdmin = document.getElementById("carsAdmin");
+cars.forEach((c,i)=>{
+  carsAdmin.innerHTML += `
+    <div class="car-card">
+      <h3>${c.name}</h3>
+      <p>العدد المتوفر: <input type="number" value="${c.count}" onchange="updateCount(${i},this.value)"></p>
+    </div>
+  `;
+});
+
+function updateCount(i,val){
+  cars[i].count = parseInt(val);
+  alert("تم تعديل عدد السيارات");
+}
+
+function logout(){
+  localStorage.removeItem("isAdmin");
+  location.href="index.html";
+}
+</script>
+
+</body>
+</html>

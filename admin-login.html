@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2 style="color:#d4af37">دخول الأدمن</h2>
+
+  <input id="user" placeholder="Username">
+  <input id="pass" type="password" placeholder="Password">
+
+  <button onclick="login()">دخول</button>
+</div>
+
+<script>
+function login(){
+  if(user.value === "admin" && pass.value === "1234"){
+    localStorage.setItem("isAdmin","true");
+    location.href="admin.html";
+  }else{
+    alert("بيانات الدخول غير صحيحة");
+  }
+}
+</script>
+
+</body>
+</html>
